@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Finanzas — Luna</title>
+  <style>
+    :root{
+      /* Base (negros / grises fríos) */
+      --bg:#070812;
+      --panel:#0d1022;
+      --card:#12163a;
+
+      /* Texto */
+      --ink:#f6f7ff;
+      --muted:#b7bdd8;
+
+      /* Bordes / sombras */
+      --line:rgba(255,255,255,.12);
+      --line2:rgba(255,255,255,.08);
+      --shadow: 0 16px 44px rgba(0,0,0,.45);
+
+      /* Morados fríos (tema) */
+      --violet:#7c4dff;
+      --violet2:#b59cff;
+      --violet3:#5d36ff;
+
+      /* Estados */
+      --good:#4de7b7;
+      --bad:#ff5d7a;
+      --warn:#ffd36a;
+
+      /* Pendientes */
+      --pendIn:#8ad1ff;   /* por cobrar */
+      --pendOut:#c6a6ff;  /* por pagar */
+
+      /* Botón */
+      --btn1:#7c4dff;
+      --btn2:#5d36ff;
+      --btnBorder:rgba(181,156,255,.55);
+
+      /* Inputs claros */
+      --inputBg:rgba(255,255,255,.06);
+      --inputBg2:rgba(255,255,255,.09);
+
+      --chipBg:rgba(255,255,255,.06);
+      --chipBg2:rgba(124,77,255,.14);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 700px at 15% 0%, rgba(124,77,255,.26), transparent 55%),
+        radial-gradient(900px 600px at 85% 10%, rgba(138,209,255,.16), transparent 55%),
+        radial-gradient(900px 600px at 65% 90%, rgba(198,166,255,.12), transparent 55%),
+        var(--bg);
+    }
+
+    .wrap{max-width:1040px;margin:0 auto;padding:18px}
+    .top{
+      display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+      margin-bottom:14px
+    }
+    h1{margin:0;font-size:20px;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:13px;margin-top:6px}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line2);
+      border-radius:18px;
+      padding:14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .grid{display:grid;gap:12px}
+    @media(min-width:920px){ .grid.cols2{grid-template-columns:1.08fr .92fr} }
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+
+    input,select,textarea{
+      width:100%;
+      background: var(--inputBg);
+      border:1px solid var(--line);
+      color:var(--ink);
+      padding:11px 12px;
+      border-radius:12px;
+      outline:none;
+      font-size:14px;
+      transition: .15s ease;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color: rgba(181,156,255,.75);
+      box-shadow: 0 0 0 3px rgba(124,77,255,.18);
+      background: var(--inputBg2);
+    }
+    textarea{min-height:70px;resize:vertical}
+
+    .row{display:grid;gap:10px}
+    @media(min-width:560px){
+      .row.cols2{grid-template-columns:1fr 1fr}
+      .row.cols3{grid-template-columns:1fr 1fr 1fr}
+      .row.cols4{grid-template-columns:1fr 1fr 1fr 1fr}
+    }
+
+    .btn{
+      appearance:none;border:0;cursor:pointer;
+      color:var(--ink);
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:800;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      transition: .15s ease;
+    }
+    .btn:hover{transform: translateY(-1px)}
+    .btn:active{transform: translateY(0px)}
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(124,77,255,.98), rgba(93,54,255,.82));
+      border-color: var(--btnBorder);
+      box-shadow: 0 12px 26px rgba(124,77,255,.22);
+    }
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+    .kpis{display:grid;gap:10px}
+    @media(min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{
+      padding:12px;border-radius:14px;border:1px solid var(--line2);
+      background: rgba(10,12,26,.35)
+    }
+    .kpi .t{font-size:12px;color:var(--muted)}
+    .kpi .v{font-size:18px;font-weight:900;margin-top:6px}
+
+    .v.good{color:var(--good)}
+    .v.bad{color:var(--bad)}
+    .v.warn{color:var(--warn)}
+    .v.pin{color:var(--pendIn)}
+    .v.pout{color:var(--pendOut)}
+
+    .mini{font-size:12px;color:rgba(246,247,255,.72);margin-top:8px;line-height:1.35}
+
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{
+      padding:8px 10px;border-radius:999px;border:1px solid var(--line2);
+      background:var(--chipBg);
+      font-size:12px;color:rgba(246,247,255,.78)
+    }
+    .chip.purple{background:var(--chipBg2)}
+    .chip b{color:var(--ink)}
+
+    .table{width:100%;border-collapse:collapse;margin-top:8px}
+    .table th,.table td{
+      border-bottom:1px solid rgba(255,255,255,.10);
+      padding:9px 6px;text-align:left;font-size:13px
+    }
+    .table th{color:rgba(246,247,255,.78);font-weight:800}
+
+    .tag{
+      display:inline-block;padding:4px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      font-size:12px
+    }
+    .tag.hot{
+      border-color: rgba(255,211,106,.55);
+      background: rgba(255,211,106,.12);
+    }
+
+    .status{margin-top:10px;font-size:12px;color:rgba(246,247,255,.74)}
+    .pill{display:inline-flex;gap:8px;align-items:center}
+    .dot{width:8px;height:8px;border-radius:99px;background:var(--warn)}
+    .dot.ok{background:var(--good)} .dot.bad{background:var(--bad)}
+
+    .log{
+      margin-top:10px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      background: rgba(255,255,255,.04);
+      font-size:12px;
+      color:rgba(246,247,255,.78);
+      line-height:1.35;
+    }
+    .log b{color:var(--ink)}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Finanzas — Luna</h1>
+        <div class="sub">Morado frío • claro • real vs pendiente • por cuenta</div>
+      </div>
+      <div class="card" style="padding:12px;min-width:320px">
+        <div class="row cols2">
+          <div>
+            <label>Mes</label>
+            <input id="month" type="month" />
+          </div>
+          <div>
+            <label>Hoy</label>
+            <input id="today" type="date" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols2">
+      <!-- FORM -->
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:16px">Agregar movimiento</h2>
+
+        <div class="row cols4">
+          <div>
+            <label>Fecha</label>
+            <input id="fecha" type="date" />
+          </div>
+          <div>
+            <label>Tipo</label>
+            <select id="tipo">
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso</option>
+            </select>
+          </div>
+          <div>
+            <label>Estado</label>
+            <select id="estado">
+              <option value="real">Real</option>
+              <option value="por_cobrar">Por cobrar</option>
+              <option value="por_pagar">Por pagar</option>
+            </select>
+          </div>
+          <div>
+            <label>Cuenta</label>
+            <select id="cuenta">
+              <option>Dale</option>
+              <option>Nequi</option>
+              <option>Bancolombia</option>
+              <option>Efectivo</option>
+              <option>Otra</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row cols3" style="margin-top:10px">
+          <div>
+            <label>Monto (COP)</label>
+            <input id="monto" inputmode="numeric" placeholder="Ej: 20000" />
+          </div>
+          <div>
+            <label>Categoría</label>
+            <select id="categoria">
+              <option>Comida</option>
+              <option>Transporte</option>
+              <option>Estudio</option>
+              <option>Servicios</option>
+              <option>Salud</option>
+              <option>Familia</option>
+              <option>Ahorro</option>
+              <option>Inversión</option>
+              <option>Gustos</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div>
+            <label>Atajo</label>
+            <select id="atajo">
+              <option value="">—</option>
+              <option value="cafeteria">Cafetería</option>
+              <option value="bus">Bus/Taxi</option>
+              <option value="mercado">Mercado</option>
+              <option value="anuncio">Publicidad</option>
+              <option value="suscripcion">Suscripción</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Nota (opcional)</label>
+          <textarea id="nota" placeholder="Ej: cafetería, bus, libro..."></textarea>
+        </div>
+
+        <div class="row cols2" style="margin-top:10px">
+          <button class="btn primary" id="btnGuardar">Guardar</button>
+          <button class="btn" id="btnSync">Sincronizar pendientes</button>
+        </div>
+
+        <div class="status" id="status">
+          <span class="pill"><span class="dot" id="dot"></span><span id="statusText">—</span></span>
+        </div>
+
+        <div class="log" id="logBox">
+          <b>Debug:</b> listo para guardar.
+        </div>
+
+        <div class="mini">
+          Si Guardar “no hace nada”, casi siempre es porque el Apps Script no se re-implementó (deploy) con la versión nueva.
+        </div>
+      </div>
+
+      <!-- DASH -->
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:16px">Resumen del mes</h2>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="t">Ingreso real</div>
+            <div class="v good" id="kpiIngresoReal">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="t">Gasto real</div>
+            <div class="v bad" id="kpiGastoReal">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="t">Balance real</div>
+            <div class="v warn" id="kpiBalanceReal">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="t">Balance proyectado</div>
+            <div class="v warn" id="kpiBalanceProj">$0</div>
+          </div>
+        </div>
+
+        <div class="chips" style="margin-top:10px">
+          <div class="chip purple">Por cobrar: <b id="kpiPorCobrar">$0</b></div>
+          <div class="chip purple">Por pagar: <b id="kpiPorPagar">$0</b></div>
+          <div class="chip">Innecesario: <b id="kpiInnecesario">$0</b> (<b id="kpiInnePct">0%</b>)</div>
+          <div class="chip">Top gasto: <b id="topCat">—</b> (<b id="topCatMonto">$0</b>)</div>
+        </div>
+
+        <h3 style="margin:12px 0 6px;font-size:14px">Gasto real por categoría</h3>
+        <table class="table" id="tablaCat">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Ingreso</th>
+              <th>Gasto</th>
+              <th>Pend.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <h3 style="margin:12px 0 6px;font-size:14px">Por cuenta</h3>
+        <table class="table" id="tablaCuenta">
+          <thead>
+            <tr>
+              <th>Cuenta</th>
+              <th>Ingreso</th>
+              <th>Gasto</th>
+              <th>Pend.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="mini" id="lastUpdate">—</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIGURACIÓN ======
+    const API_URL = "https://script.google.com/macros/s/AKfycbxt3sIKUoniexUnVpZMvPUsCgZY4b6MBrsvx-uWjDvueBPRZgbJFFfej3k_qv-GV-kI/exec";
+    const TOKEN = "LunaFinanzas2026Seguro123!";
+
+    // ====== UI ======
+    const elMonth = document.getElementById("month");
+    const elToday = document.getElementById("today");
+    const elFecha = document.getElementById("fecha");
+    const elTipo = document.getElementById("tipo");
+    const elEstado = document.getElementById("estado");
+    const elCuenta = document.getElementById("cuenta");
+    const elMonto = document.getElementById("monto");
+    const elCat = document.getElementById("categoria");
+    const elAtajo = document.getElementById("atajo");
+    const elNota = document.getElementById("nota");
+
+    const btnGuardar = document.getElementById("btnGuardar");
+    const btnSync = document.getElementById("btnSync");
+
+    const dot = document.getElementById("dot");
+    const statusText = document.getElementById("statusText");
+    const logBox = document.getElementById("logBox");
+
+    const kIngresoReal = document.getElementById("kpiIngresoReal");
+    const kGastoReal = document.getElementById("kpiGastoReal");
+    const kBalanceReal = document.getElementById("kpiBalanceReal");
+    const kBalanceProj = document.getElementById("kpiBalanceProj");
+    const kPorCobrar = document.getElementById("kpiPorCobrar");
+    const kPorPagar = document.getElementById("kpiPorPagar");
+    const kInnec = document.getElementById("kpiInnecesario");
+    const kInnecPct = document.getElementById("kpiInnePct");
+    const topCat = document.getElementById("topCat");
+    const topCatMonto = document.getElementById("topCatMonto");
+
+    const tablaCatBody = document.querySelector("#tablaCat tbody");
+    const tablaCuentaBody = document.querySelector("#tablaCuenta tbody");
+    const lastUpdate = document.getElementById("lastUpdate");
+
+    function setStatus(type, text){
+      statusText.textContent = text;
+      dot.classList.remove("ok","bad");
+      if(type === "ok") dot.classList.add("ok");
+      if(type === "bad") dot.classList.add("bad");
+    }
+
+    function log(msg){
+      const t = new Date().toLocaleTimeString("es-CO", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+      logBox.innerHTML = `<b>Debug:</b> [${t}] ${msg}`;
+    }
+
+    function money(n){
+      const v = Math.round(Number(n || 0));
+      return v.toLocaleString("es-CO", { style:"currency", currency:"COP", maximumFractionDigits:0 });
+    }
+    function pct(x){ return `${Math.round((Number(x||0)*100))}%`; }
+
+    // ====== COLA OFFLINE ======
+    const QKEY = "finanzas_queue_v2";
+    function getQueue(){ try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch { return []; } }
+    function setQueue(arr){ localStorage.setItem(QKEY, JSON.stringify(arr)); }
+    function pushQueue(item){ const q = getQueue(); q.push(item); setQueue(q); }
+
+    // ====== API ======
+    async function apiPost(payload){
+      const url = `${API_URL}?token=${encodeURIComponent(TOKEN)}`;
+      const res = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) });
+      return await res.json();
+    }
+    async function apiGetResumen(monthStr){
+      const url = `${API_URL}?token=${encodeURIComponent(TOKEN)}&month=${encodeURIComponent(monthStr)}`;
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    // ====== Acciones ======
+    async function guardar(){
+      const tipo = elTipo.value;
+      const estado = elEstado.value;
+      const cuenta = elCuenta.value;
+      const monto = Number(String(elMonto.value).replace(/[^\d]/g,""));
+      const categoria = elCat.value;
+      const nota = (elNota.value || "").trim();
+      const fecha = elFecha.value;
+
+      if(!fecha){ setStatus("bad","Pon la fecha."); log("Falta fecha"); elFecha.focus(); return; }
+      if(!monto || monto <= 0){ setStatus("bad","Monto inválido."); log("Monto inválido"); elMonto.focus(); return; }
+
+      let notaFinal = nota;
+      if(elAtajo.value){
+        const map = { cafeteria:"Cafetería", bus:"Bus/Taxi", mercado:"Mercado", anuncio:"Publicidad", suscripcion:"Suscripción" };
+        const label = map[elAtajo.value] || elAtajo.value;
+        notaFinal = notaFinal ? `${label} — ${notaFinal}` : label;
+      }
+
+      const item = { fecha, tipo, estado, cuenta, monto, categoria, nota: notaFinal, origen:"web" };
+
+      btnGuardar.disabled = true;
+      setStatus("ok","Guardando...");
+      log(`Enviando: ${tipo}/${estado} ${monto} ${categoria} (${cuenta})`);
+
+      try{
+        const out = await apiPost(item);
+        if(out.ok){
+          setStatus("ok","Guardado ✅");
+          log("OK: guardado en Sheets");
+          elMonto.value = "";
+          elNota.value = "";
+          elAtajo.value = "";
+          await refrescarResumen();
+        }else{
+          pushQueue(item);
+          setStatus("bad","Error/Red. Guardado como pendiente.");
+          log(`ERROR backend: ${out.error || "sin detalle"} (se guardó offline)`);
+        }
+      }catch(err){
+        pushQueue(item);
+        setStatus("bad","Sin conexión. Guardado como pendiente.");
+        log("Sin conexión: guardado offline");
+      }finally{
+        btnGuardar.disabled = false;
+      }
+    }
+
+    async function syncPendientes(){
+      const q = getQueue();
+      if(q.length === 0){ setStatus("ok","No hay pendientes."); log("No hay pendientes"); return; }
+
+      btnSync.disabled = true;
+      setStatus("ok",`Sincronizando ${q.length}...`);
+      log(`Sincronizando ${q.length} pendientes...`);
+
+      const remaining = [];
+      for(const item of q){
+        try{
+          const out = await apiPost(item);
+          if(!out.ok) remaining.push(item);
+        }catch{ remaining.push(item); }
+      }
+      setQueue(remaining);
+
+      if(remaining.length === 0){
+        setStatus("ok","Pendientes sincronizados ✅");
+        log("Pendientes sincronizados OK");
+        await refrescarResumen();
+      }else{
+        setStatus("bad",`Quedaron ${remaining.length} pendientes.`);
+        log(`Quedaron ${remaining.length} pendientes`);
+      }
+      btnSync.disabled = false;
+    }
+
+    function renderTabla(bodyEl, dataObj, hotKey){
+      bodyEl.innerHTML = "";
+      const entries = Object.entries(dataObj || {})
+        .map(([k,v]) => ({
+          k,
+          ingreso: (v.ingresoReal||0),
+          gasto: (v.gastoReal||0),
+          porCobrar: (v.porCobrar||0),
+          porPagar: (v.porPagar||0),
+        }))
+        .sort((a,b) => b.gasto - a.gasto);
+
+      if(entries.length === 0){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="4" style="color:rgba(246,247,255,.75)">Aún no hay movimientos este mes.</td>`;
+        bodyEl.appendChild(tr);
+        return;
+      }
+
+      for(const it of entries){
+        const isHot = hotKey && it.k === hotKey && it.gasto > 0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="tag ${isHot ? "hot":""}">${it.k}</span></td>
+          <td>${money(it.ingreso)}</td>
+          <td>${money(it.gasto)}</td>
+          <td>
+            <span style="color:var(--pendIn)">${money(it.porCobrar)}</span>
+            <span style="opacity:.6"> / </span>
+            <span style="color:var(--pendOut)">${money(it.porPagar)}</span>
+          </td>
+        `;
+        bodyEl.appendChild(tr);
+      }
+    }
+
+    function renderResumen(data){
+      const ingresoReal = data.ingresoReal || 0;
+      const gastoReal = data.gastoReal || 0;
+      const balanceReal = data.balanceReal || 0;
+
+      const porCobrar = data.porCobrar || 0;
+      const porPagar = data.porPagar || 0;
+      const balanceProj = data.balanceProyectado || 0;
+
+      kIngresoReal.textContent = money(ingresoReal);
+      kGastoReal.textContent = money(gastoReal);
+      kBalanceReal.textContent = money(balanceReal);
+      kBalanceProj.textContent = money(balanceProj);
+
+      kBalanceReal.classList.remove("good","bad","warn");
+      kBalanceProj.classList.remove("good","bad","warn");
+      kBalanceReal.classList.add(balanceReal>0 ? "good" : balanceReal<0 ? "bad" : "warn");
+      kBalanceProj.classList.add(balanceProj>0 ? "good" : balanceProj<0 ? "bad" : "warn");
+
+      kPorCobrar.textContent = money(porCobrar);
+      kPorPagar.textContent = money(porPagar);
+
+      const ins = data.insights || {};
+      topCat.textContent = ins.topGastoCategoria || "—";
+      topCatMonto.textContent = money(ins.topGastoMonto || 0);
+      kInnec.textContent = money(ins.gastoInnecesario || 0);
+      kInnecPct.textContent = pct(ins.pctInnecesario || 0);
+
+      renderTabla(tablaCatBody, data.porCategoria, ins.topGastoCategoria);
+      renderTabla(tablaCuentaBody, data.porCuenta, null);
+
+      lastUpdate.textContent = `Actualizado. Pendientes offline: ${getQueue().length}.`;
+    }
+
+    async function refrescarResumen(){
+      const monthStr = elMonth.value;
+      if(!monthStr) return;
+      try{
+        const out = await apiGetResumen(monthStr);
+        if(out.ok){
+          renderResumen(out);
+          setStatus("ok","Listo ✅");
+          log("Resumen actualizado OK");
+        }else{
+          setStatus("bad", out.error || "Error cargando resumen.");
+          log(`Error resumen: ${out.error || "sin detalle"}`);
+        }
+      }catch{
+        setStatus("bad","Sin conexión para cargar resumen.");
+        log("Sin conexión al cargar resumen");
+      }
+    }
+
+    // ====== INIT ======
+    (function init(){
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth()+1).padStart(2,"0");
+      const dd = String(now.getDate()).padStart(2,"0");
+
+      elMonth.value = `${yyyy}-${mm}`;
+      elToday.value = `${yyyy}-${mm}-${dd}`;
+      elFecha.value = elToday.value;
+
+      btnGuardar.addEventListener("click", guardar);
+      btnSync.addEventListener("click", syncPendientes);
+      elMonth.addEventListener("change", refrescarResumen);
+      elToday.addEventListener("change", () => { elFecha.value = elToday.value; });
+
+      if(!API_URL || !TOKEN){
+        setStatus("bad","Falta API_URL o TOKEN.");
+        log("Falta configuración");
+      }else{
+        setStatus("ok","Configurado ✅");
+        log("Configurado, cargando resumen…");
+        refrescarResumen();
+      }
+    })();
+  </script>
+</body>
+</html>
